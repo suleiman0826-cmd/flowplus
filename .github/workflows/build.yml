@@ -69,8 +69,40 @@ jobs:
           name: windows
           path: |
             desktop/dist/*.exe
+  android-test:
+    needs: android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: android, path: apk }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: cd e2e && npm i --no-audit --no-fund
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Run APK on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            adb install -r apk/FlowPulse.apk
+            node e2e/android.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-test
+          path: |
+            apk-report.txt
+            apk-*.png
   publish:
-    needs: [web, android, windows]
+    needs: [web, android, windows, android-test]
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
@@ -84,6 +116,7 @@ jobs:
           cp art/web/web/index.html files/FlowPulse.html
           cp art/web/e2e-report.txt files/ 2>/dev/null || true
           cp art/web/e2e-*.png files/ 2>/dev/null || true
+          cp art/android-test/apk-* files/ 2>/dev/null || true
           ls -la files
       - name: GitHub Release (скачивание с телефона и ПК)
         uses: softprops/action-gh-release@v2
