@@ -11,12 +11,12 @@ const title = `E2E проверка облака ${Date.now() % 100000}`;
 const b = await chromium.launch();
 const page = async (opts) => { const c = await b.newContext(opts); const p = await c.newPage(); p.on('pageerror', (e) => errs.push(String(e))); await p.goto(URL_); return p; };
 const login = async (p, l, pin) => { await p.getByLabel('Табельный номер').fill(l); await p.getByLabel('PIN-код').fill(pin); await p.getByRole('button', { name: 'Войти', exact: true }).click(); await p.waitForTimeout(600); };
-const badge = async (p) => { try { await p.locator('header').getByText('База', { exact: true }).waitFor({ timeout: 20000 }); return true; } catch { return false; } };
+const badge = async (p, pc) => { try { await p.locator('header').getByText(pc ? 'Общая облачная база · телефон и ПК синхронно' : 'База', { exact: true }).waitFor({ timeout: 20000 }); return true; } catch { return false; } };
 try {
   const A = await page(PH); const B = await page(PH); const PC = await page({ viewport: { width: 1440, height: 900 } });
   ok(await badge(A), 'Телефон A подключился к облачной базе');
   ok(await badge(B), 'Телефон B подключился к облачной базе');
-  ok(await badge(PC), 'ПК подключился к облачной базе');
+  ok(await badge(PC, true), 'ПК подключился к облачной базе');
   await login(A, '1001', '1111'); await login(B, '1001', '1111');
   ok(await B.getByText('Асанали').count() > 0, 'Вход Асанали Б. по данным из облака');
   await B.locator('.phone nav').getByRole('button', { name: 'Заявки', exact: true }).click(); await B.waitForTimeout(500);
