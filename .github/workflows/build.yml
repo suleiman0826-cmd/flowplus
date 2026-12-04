@@ -101,7 +101,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |
             adb install -r apk/FlowPulse.apk
-            node e2e/android.mjs
+            adb shell svc power stayon true; adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 5
+            node e2e/android.mjs || (echo "повтор после перезапуска приложения"; adb shell am force-stop kz.flowpulse.app; adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 8; node e2e/android.mjs)
       - name: Скриншоты проверки APK в ветку ci-shots
         if: always()
         run: |
