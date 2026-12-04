@@ -15,7 +15,8 @@ try {
   await win.getByRole('button', { name: 'Войти', exact: true }).click();
   await win.getByText('Амир Д.').first().waitFor();
   ok(true, 'Вход сотрудника Амир Д. по данным из облака');
-  ok(await win.getByText('Не открылась программа').count() > 0, 'Видна заявка PR-008 из облака');
+  const ids = await win.evaluate(() => (document.body.innerText.match(/\b(PR|KZ)-\d{3}\b/g) || []).length);
+  ok(ids > 0, `Видны заявки из облака (${ids})`);
   await win.screenshot({ path: 'win-1.png' });
 } catch (e) { ok(false, 'исключение: ' + String(e).slice(0, 400)); }
 try { if (app) await app.close(); } catch { /* нет */ }

@@ -18,7 +18,7 @@ html=f'''<!DOCTYPE html>
 <style>{css}
 body{{margin:0;background:#F8FAFC}}
 html.fp-standalone,html.fp-standalone body{{background:#05203C}}html.fp-standalone body{{padding-top:env(safe-area-inset-top)}}</style>
-<script>(function(){{var s=(window.navigator.standalone===true)||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);if(s&&!/FlowPulseAndroid/.test(navigator.userAgent))document.documentElement.classList.add('fp-standalone');if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))window.addEventListener('load',function(){{navigator.serviceWorker.register('sw.js').catch(function(){{}})}})}})();</script></head>
+<script>(function(){{var s=(window.navigator.standalone===true)||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);if(s&&!/FlowPulseAndroid/.test(navigator.userAgent))document.documentElement.classList.add('fp-standalone');if('serviceWorker' in navigator&&/github\\.io$/.test(location.hostname))window.addEventListener('load',function(){{navigator.serviceWorker.register('sw.js').catch(function(){{}})}})}})();</script></head>
 <body><div id="root"><div style="padding:40px;font:14px system-ui;color:#475569">Загрузка FlowPulse…</div></div>
 <script>window.FP_SUPABASE={json.dumps(conf)};window.FP_APP=true;</script>
 <script>{lib}</script>
