@@ -69,3 +69,44 @@ jobs:
           name: windows
           path: |
             desktop/dist/*.exe
+  publish:
+    needs: [web, android, windows]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: art }
+      - run: |
+          mkdir -p files
+          cp art/android/FlowPulse.apk files/FlowPulse.apk
+          cp art/windows/FlowPulse-Setup-*.exe files/FlowPulse-Setup.exe
+          cp art/windows/FlowPulse-Portable-*.exe files/FlowPulse-Portable.exe
+          cp art/web/web/index.html files/FlowPulse.html
+          cp art/web/e2e-report.txt files/ 2>/dev/null || true
+          cp art/web/e2e-*.png files/ 2>/dev/null || true
+          ls -la files
+      - name: GitHub Release (скачивание с телефона и ПК)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: FlowPulse 1.0 (сборка ${{ github.run_number }})
+          make_latest: true
+          body: |
+            **FlowPulse — Kaizen-система логистического хаба.** Все устройства работают с одной облачной базой Supabase.
+            - **FlowPulse.apk** — приложение для Android (телефон)
+            - **FlowPulse-Setup.exe** — установщик программы для Windows (ПК)
+            - **FlowPulse-Portable.exe** — программа для Windows без установки
+            - **FlowPulse.html** — запасной вариант: открыть в браузере на любом компьютере
+          files: |
+            files/FlowPulse.apk
+            files/FlowPulse-Setup.exe
+            files/FlowPulse-Portable.exe
+            files/FlowPulse.html
+      - name: Ветка builds с готовыми файлами
+        run: |
+          cd files
+          git init -q -b builds
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f FlowPulse-Portable.exe
+          git add -A && git commit -qm "Сборка ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" builds
