@@ -1,0 +1,71 @@
+name: build
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Bundle supabase-js
+        run: |
+          cd web/lib
+          npm init -y >/dev/null
+          npm i @supabase/supabase-js@2.46.2 esbuild@0.24.0 --no-audit --no-fund
+          npx esbuild supabase-entry.js --bundle --minify --format=iife --target=es2019 --outfile=supabase.min.js
+      - name: Assemble app (index.html)
+        run: cd web && python3 mkapp.py lib/supabase.min.js supabase.json index.html
+      - name: Seed cloud database if empty
+        run: node e2e/seed.mjs
+      - name: End-to-end sync test against Supabase
+        run: |
+          cd e2e && npm i --no-audit --no-fund && npx playwright install --with-deps chromium && cd ..
+          node e2e/sync.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web
+          path: |
+            web/index.html
+            e2e-report.txt
+            e2e-*.png
+  android:
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: webout }
+      - run: mkdir -p android/app/src/main/assets && cp webout/web/index.html android/app/src/main/assets/index.html
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - run: cd android && gradle assembleRelease --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk FlowPulse.apk && ls -la FlowPulse.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: FlowPulse.apk }
+  windows:
+    needs: web
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: webout }
+      - shell: bash
+        run: cp webout/web/index.html desktop/app/index.html
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - shell: bash
+        run: |
+          cd desktop
+          npm i --no-audit --no-fund
+          npm run dist
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            desktop/dist/*.exe
