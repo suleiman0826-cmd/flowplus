@@ -18,7 +18,8 @@ try {
   ok(true, 'Приложение подключилось к облачной базе (индикатор «База»)');
   ok(await page.evaluate(() => /FlowPulseAndroid/.test(navigator.userAgent)) && (await page.locator('header').getByText('Оба экрана').count()) === 0, 'Режим телефона: без демо-переключателей ролей и режимов');
   await page.getByLabel('Табельный номер').fill('1001'); await page.getByLabel('PIN-код').fill('1111');
-  await page.getByRole('button', { name: 'Войти', exact: true }).click();
+  const enter = page.getByRole('button', { name: 'Войти', exact: true });
+  try { await enter.click({ timeout: 15000 }); } catch { await enter.dispatchEvent('click'); } /* эмулятор иногда не дорисовывает кадр */
   await page.locator('.phone nav').getByRole('button', { name: 'Создать', exact: true }).waitFor();
   ok(true, 'Вход Асанали Б. по данным из облака');
   fs.writeFileSync('apk-1-home.png', await device.screenshot());
