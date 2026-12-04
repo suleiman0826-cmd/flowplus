@@ -16,7 +16,7 @@ try {
   page.setDefaultTimeout(30000);
   await page.locator('header').getByText('База', { exact: true }).waitFor({ timeout: 40000 });
   ok(true, 'Приложение подключилось к облачной базе (индикатор «База»)');
-  ok(await page.evaluate(() => !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)), 'Режим телефона (сенсорный экран)');
+  ok(await page.evaluate(() => /FlowPulseAndroid/.test(navigator.userAgent)) && (await page.locator('header').getByText('Оба экрана').count()) === 0, 'Режим телефона: без демо-переключателей ролей и режимов');
   await page.getByLabel('Табельный номер').fill('1001'); await page.getByLabel('PIN-код').fill('1111');
   await page.getByRole('button', { name: 'Войти', exact: true }).click();
   await page.locator('.phone nav').getByRole('button', { name: 'Создать', exact: true }).waitFor();

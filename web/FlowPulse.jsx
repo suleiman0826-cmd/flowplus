@@ -39,6 +39,9 @@ const STYLE = `
 .btn-pink{background:#fff;color:#C2185B;border:1px solid #F7A8C8}.btn-pink:hover{background:#FFF0F6}
 .fp button:disabled{background:#E0E3E8!important;color:#8A9099!important;border-color:#E0E3E8!important;cursor:not-allowed}
 .fp-input{width:100%;border-radius:8px;background:#fff;border:1px solid #C1C7CF;padding:10px 12px;font-size:16px;line-height:24px;color:#161616;outline:none}
+.fp-input.pl-10{padding-left:42px}
+.navlbl{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:16px}
+@media (max-width:400px){.navlbl{font-size:11px;letter-spacing:-.015em}}@media (max-width:380px){.navlbl{font-size:10.5px;letter-spacing:-.03em}}
 .fp-input::placeholder{color:#8A9099}
 .fp-input:focus{border-color:#0062E3;box-shadow:0 0 0 3px rgba(0,98,227,.22)}
 .fp-input.on-navy{border-color:transparent;min-height:48px}
@@ -52,7 +55,7 @@ const STYLE = `
 .st-new{background:#E0F4FF;color:#00679E}.st-review{background:#FFF1D6;color:#8A5300}.st-assigned{background:#ECE9FF;color:#4B3FC8}
 .st-work{background:#E3EEFF;color:#0050B8}.st-check{background:#FFE9D6;color:#A84300}.st-done{background:#DDF5EC;color:#00704A}
 .st-closed{background:#E6E8EB;color:#545860}.st-returned{background:#FFE3EE;color:#C2185B}.st-rejected{background:#FDE2E2;color:#B3261E}
-@media (max-width:480px){.guide{display:none}.phone .sbar{display:none}.stage{padding:0!important;gap:16px!important}.phone{width:100%;height:88vh;border-width:0!important;border-radius:0!important;box-shadow:none!important}.phone .screen{border-radius:0!important}.phone .notch{display:none}}
+@media (max-width:480px){.guide{display:none}.phone .sbar{display:none}.stage{padding:0!important;gap:16px!important}.phone{width:100%;height:calc(100vh - var(--hdr,56px));height:calc(100dvh - var(--hdr,56px));border-width:0!important;border-radius:0!important;box-shadow:none!important}.phone .screen{border-radius:0!important}.phone .notch{display:none}}
 @media (prefers-reduced-motion:reduce){.fp *{transition:none!important;animation:none!important}}
 `;
 
@@ -1366,7 +1369,7 @@ function MobileApp({ me, db, now, nav, setNav, actions, onCreate, auth, notice, 
               const on = !sel && (nav.screen === n.k || (!navItems.some((x) => x.k === nav.screen) && nav.screen !== 'notifs' && n.k === navItems[0].k));
               return (
                 <button key={n.k} type="button" onClick={() => go(n.k, n.k === 'new' ? { newType: 'problem' } : {})} className={cx('relative flex min-w-0 flex-1 flex-col items-center gap-1 py-1 text-xs font-semibold', on ? 'text-brand' : 'text-muted')}>
-                  <n.I size={24} strokeWidth={on ? 2.4 : 1.8} />{n.l}
+                  <n.I size={24} strokeWidth={on ? 2.4 : 1.8} /><span className="navlbl">{n.l}</span>
                   {n.k === 'notifs' && unread > 0 && <span className="absolute right-1/4 top-0 h-2.5 w-2.5 rounded-full bg-pink-600" />}
                 </button>
               );
@@ -2469,7 +2472,7 @@ export default function App() {
   const MODES = [{ k: 'mobile', l: 'Мобильное приложение (Телефон)', I: Smartphone }, { k: 'desktop', l: 'Компьютерная программа (ПК Админ-панель)', I: Monitor }, { k: 'split', l: 'Оба экрана · синхронно', I: BarChart3 }];
 
   return (
-    <div className="fp min-h-screen bg-page">
+    <div className="fp min-h-screen bg-page" style={{ '--hdr': `${barH}px` }}>
       <style>{STYLE}</style>
       <header ref={barRef} className="sticky top-0 z-40 border-b border-white/10 bg-navy text-white">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
