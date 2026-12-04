@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
+        s.setUserAgentString(s.getUserAgentString() + " FlowPulseAndroid/1.0");
 
         web.setWebViewClient(new WebViewClient() {
             @Override

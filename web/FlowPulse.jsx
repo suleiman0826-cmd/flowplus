@@ -1980,9 +1980,11 @@ const getDeviceId = () => {
 };
 const detectPhone = () => {
   try {
-    const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const ua = (window.navigator && window.navigator.userAgent) || '';
     const small = Math.min(window.screen.width, window.screen.height) < 600;
-    return coarse && small;
+    if (/FlowPulseAndroid/.test(ua)) return true; /* установленное Android-приложение FlowPulse */
+    const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    return (coarse || /Android|iPhone|iPod/.test(ua)) && small;
   } catch (e) { return false; }
 };
 const fnv = (str) => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i += 1) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); };
